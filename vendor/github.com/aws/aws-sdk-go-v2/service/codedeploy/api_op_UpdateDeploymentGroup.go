@@ -66,6 +66,9 @@ type UpdateDeploymentGroupInput struct {
 	// The replacement deployment configuration name to use, if you want to change it.
 	DeploymentConfigName *string
 
+	// Information about deployment queuing for the deployment group.
+	DeploymentQueue *types.DeploymentQueue
+
 	// Information about the type of deployment, either in-place or blue/green, you
 	// want to run and whether to route deployment traffic behind a load balancer.
 	DeploymentStyle *types.DeploymentStyle
@@ -167,7 +170,9 @@ func (v *UpdateDeploymentGroupInput) SerializeMembers(s smithy.ShapeSerializer) 
 		v.AutoRollbackConfiguration.SerializeMembers(s)
 		s.CloseStruct()
 	}
-	serializeAutoScalingGroupNameList(s, schemas.UpdateDeploymentGroupInput_autoScalingGroups, v.AutoScalingGroups)
+	if v.AutoScalingGroups != nil {
+		serializeAutoScalingGroupNameList(s, schemas.UpdateDeploymentGroupInput_autoScalingGroups, v.AutoScalingGroups)
+	}
 	if v.BlueGreenDeploymentConfiguration != nil {
 		s.WriteStruct(schemas.UpdateDeploymentGroupInput_blueGreenDeploymentConfiguration)
 		v.BlueGreenDeploymentConfiguration.SerializeMembers(s)
@@ -179,6 +184,11 @@ func (v *UpdateDeploymentGroupInput) SerializeMembers(s smithy.ShapeSerializer) 
 	if v.DeploymentConfigName != nil {
 		s.WriteString(schemas.UpdateDeploymentGroupInput_deploymentConfigName, *v.DeploymentConfigName)
 	}
+	if v.DeploymentQueue != nil {
+		s.WriteStruct(schemas.UpdateDeploymentGroupInput_deploymentQueue)
+		v.DeploymentQueue.SerializeMembers(s)
+		s.CloseStruct()
+	}
 	if v.DeploymentStyle != nil {
 		s.WriteStruct(schemas.UpdateDeploymentGroupInput_deploymentStyle)
 		v.DeploymentStyle.SerializeMembers(s)
@@ -189,13 +199,17 @@ func (v *UpdateDeploymentGroupInput) SerializeMembers(s smithy.ShapeSerializer) 
 		v.Ec2DeploymentOptions.SerializeMembers(s)
 		s.CloseStruct()
 	}
-	serializeEC2TagFilterList(s, schemas.UpdateDeploymentGroupInput_ec2TagFilters, v.Ec2TagFilters)
+	if v.Ec2TagFilters != nil {
+		serializeEC2TagFilterList(s, schemas.UpdateDeploymentGroupInput_ec2TagFilters, v.Ec2TagFilters)
+	}
 	if v.Ec2TagSet != nil {
 		s.WriteStruct(schemas.UpdateDeploymentGroupInput_ec2TagSet)
 		v.Ec2TagSet.SerializeMembers(s)
 		s.CloseStruct()
 	}
-	serializeECSServiceList(s, schemas.UpdateDeploymentGroupInput_ecsServices, v.EcsServices)
+	if v.EcsServices != nil {
+		serializeECSServiceList(s, schemas.UpdateDeploymentGroupInput_ecsServices, v.EcsServices)
+	}
 	if v.LoadBalancerInfo != nil {
 		s.WriteStruct(schemas.UpdateDeploymentGroupInput_loadBalancerInfo)
 		v.LoadBalancerInfo.SerializeMembers(s)
@@ -204,7 +218,9 @@ func (v *UpdateDeploymentGroupInput) SerializeMembers(s smithy.ShapeSerializer) 
 	if v.NewDeploymentGroupName != nil {
 		s.WriteString(schemas.UpdateDeploymentGroupInput_newDeploymentGroupName, *v.NewDeploymentGroupName)
 	}
-	serializeTagFilterList(s, schemas.UpdateDeploymentGroupInput_onPremisesInstanceTagFilters, v.OnPremisesInstanceTagFilters)
+	if v.OnPremisesInstanceTagFilters != nil {
+		serializeTagFilterList(s, schemas.UpdateDeploymentGroupInput_onPremisesInstanceTagFilters, v.OnPremisesInstanceTagFilters)
+	}
 	if v.OnPremisesTagSet != nil {
 		s.WriteStruct(schemas.UpdateDeploymentGroupInput_onPremisesTagSet)
 		v.OnPremisesTagSet.SerializeMembers(s)
@@ -219,7 +235,9 @@ func (v *UpdateDeploymentGroupInput) SerializeMembers(s smithy.ShapeSerializer) 
 	if v.TerminationHookEnabled != nil {
 		s.WriteBool(schemas.UpdateDeploymentGroupInput_terminationHookEnabled, *v.TerminationHookEnabled)
 	}
-	serializeTriggerConfigList(s, schemas.UpdateDeploymentGroupInput_triggerConfigurations, v.TriggerConfigurations)
+	if v.TriggerConfigurations != nil {
+		serializeTriggerConfigList(s, schemas.UpdateDeploymentGroupInput_triggerConfigurations, v.TriggerConfigurations)
+	}
 }
 
 // Represents the output of an UpdateDeploymentGroup operation.
@@ -245,7 +263,9 @@ func (v *UpdateDeploymentGroupOutput) Serialize(s smithy.ShapeSerializer) {
 }
 
 func (v *UpdateDeploymentGroupOutput) SerializeMembers(s smithy.ShapeSerializer) {
-	serializeAutoScalingGroupList(s, schemas.UpdateDeploymentGroupOutput_hooksNotCleanedUp, v.HooksNotCleanedUp)
+	if v.HooksNotCleanedUp != nil {
+		serializeAutoScalingGroupList(s, schemas.UpdateDeploymentGroupOutput_hooksNotCleanedUp, v.HooksNotCleanedUp)
+	}
 }
 func (v *UpdateDeploymentGroupOutput) Deserialize(d smithy.ShapeDeserializer) error {
 	return smithy.ReadStruct(d, schemas.UpdateDeploymentGroupOutput, func(s *smithy.Schema) error {
@@ -271,6 +291,9 @@ func (c *Client) addOperationUpdateDeploymentGroupMiddlewares(stack *middleware.
 		return err
 	}
 	if err = addRecordResponseTiming(stack, options); err != nil {
+		return err
+	}
+	if err = addUserAgentFeatureProtocolRPCV2CBOR(stack, options); err != nil {
 		return err
 	}
 	if err = addCredentialSource(stack, options); err != nil {
